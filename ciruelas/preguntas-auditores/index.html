@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Preguntas de auditores/as · Ciruela deshidratada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Panel de preguntas frecuentes arriba, formulario como segunda vista (#preguntar).
+   Colores del programa: petróleo para lo general, verde = predio, morado = planta. */
+:root{
+  --bg:#F5F8F8; --surface:#FFFFFF; --ink:#1E2A2F; --muted:#5D6B70; --line:#D7E2E4;
+  --brand:#14505C; --brand-2:#1F7A8C; --brand-soft:#E2EEF0; --accent:#D9822B; --accent-soft:#FBEBDD;
+  --predio:#3F7A12; --predio-soft:#EBF3E1; --planta:#702B7A; --planta-soft:#F3E6F4;
+  --ambas:#1F7A8C; --ambas-soft:#E1F0F3; --proceso:#9A6A10; --proceso-soft:#FBF1DC;
+  --ok:#2E7D4F; --ok-soft:#E3F3E9; --err:#B3261E; --err-soft:#FBE7E5;
+  --display:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --text:'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1A1D; --surface:#162428; --ink:#E6EEF0; --muted:#9FB0B5; --line:#2A3C41;
+  --brand:#8FD0DC; --brand-2:#6CC0D0; --brand-soft:#1C3238; --accent:#F0A659; --accent-soft:#3A2A1A;
+  --predio:#9BD06A; --predio-soft:#1F2E16; --planta:#D59BDD; --planta-soft:#2E1C31;
+  --ambas:#7FC9D8; --ambas-soft:#173036; --proceso:#E7BE68; --proceso-soft:#33290F;
+  --ok:#7DD3A0; --ok-soft:#163024; --err:#F2A49E; --err-soft:#3A1C1A; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0F1A1D; --surface:#162428; --ink:#E6EEF0; --muted:#9FB0B5; --line:#2A3C41;
+  --brand:#8FD0DC; --brand-2:#6CC0D0; --brand-soft:#1C3238; --accent:#F0A659; --accent-soft:#3A2A1A;
+  --predio:#9BD06A; --predio-soft:#1F2E16; --planta:#D59BDD; --planta-soft:#2E1C31;
+  --ambas:#7FC9D8; --ambas-soft:#173036; --proceso:#E7BE68; --proceso-soft:#33290F;
+  --ok:#7DD3A0; --ok-soft:#163024; --err:#F2A49E; --err-soft:#3A1C1A; color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--text)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+a{color:var(--brand-2)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* cabecera */
+.top{background:var(--brand);color:#fff;padding-block:28px 22px}
+:root[data-theme="dark"] .top{background:#0B3A43}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .top{background:#0B3A43}}
+.top .eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85;font-weight:700}
+.top h1{font-size:clamp(1.6rem,4vw,2.3rem);margin-top:6px;color:#fff}
+.top p{margin:8px 0 0;max-width:62ch;opacity:.92}
+.logos{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.logos img{height:34px;width:auto;background:#fff;border-radius:6px;padding:4px 8px}
+
+/* franja de estado */
+.estado{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding-block:14px;border-bottom:1px solid var(--line);background:var(--surface)}
+.estado .datos{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.92rem;color:var(--muted)}
+.estado b{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 20px;font-weight:800;cursor:pointer;text-decoration:none}
+.btn-primary{background:var(--accent);color:#1E1406}
+.btn-primary:hover{filter:brightness(1.05)}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.6;cursor:wait}
+
+main{padding-block:24px 56px}
+.aviso{border-radius:var(--r);padding:16px 18px;margin-bottom:20px;display:grid;gap:6px}
+.aviso.ok{background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
+.aviso.err{background:var(--err-soft);border:1px solid color-mix(in srgb,var(--err) 35%,transparent)}
+.aviso.demo{background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.aviso h2{font-size:1.05rem}
+.aviso blockquote{margin:4px 0 0;padding-left:12px;border-left:3px solid var(--line);color:var(--muted);white-space:pre-wrap}
+
+/* resumen */
+.resumen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;text-align:left;cursor:pointer;display:grid;gap:2px}
+.tile .n{font:700 1.9rem/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile .l{font-size:.9rem;color:var(--muted);font-weight:700}
+.tile[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-2px}
+.tile.predio{color:var(--predio)} .tile.planta{color:var(--planta)} .tile.ambas{color:var(--ambas)} .tile.proceso{color:var(--proceso)}
+.tile .l{color:var(--muted)}
+
+.herram{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.buscar{flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px}
+.buscar input{border:0;outline:0;background:transparent;width:100%;min-width:0}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.9rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.conteo{color:var(--muted);font-size:.9rem;margin:0 0 10px}
+
+.tema{margin-top:22px}
+.tema h3{font-size:1rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-family:var(--text);font-weight:800;margin-bottom:8px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+details.qa summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .q{font-weight:700;min-width:0}
+details.qa summary .meta{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1}
+details.qa summary .chev{transition:transform .2s;color:var(--muted)}
+details.qa[open] summary .chev{transform:rotate(180deg)}
+details.qa .a{padding:0 16px 16px;border-top:1px dashed var(--line);margin:0 16px;padding-inline:0;padding-top:12px;min-width:0}
+details.qa .a p{margin:0 0 10px;max-width:72ch;overflow-wrap:anywhere}
+.pill{font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 10px;letter-spacing:.02em}
+.pill.predio{background:var(--predio-soft);color:var(--predio)}
+.pill.planta{background:var(--planta-soft);color:var(--planta)}
+.pill.ambas{background:var(--ambas-soft);color:var(--ambas)}
+.pill.proceso{background:var(--proceso-soft);color:var(--proceso)}
+.pill.accion{background:var(--brand-soft);color:var(--brand)}
+.pill.nueva{background:var(--accent);color:#1E1406}
+.vacio{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px;text-align:center;color:var(--muted)}
+
+.mias{margin-top:30px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.mias h2{font-size:1.05rem;margin-bottom:8px}
+.mias ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mias li{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px}
+.mias li span:first-child{min-width:0;flex:1 1 240px;overflow-wrap:anywhere}
+
+/* formulario */
+.form{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,4vw,32px);max-width:760px}
+.form h2{font-size:1.5rem;color:var(--brand)}
+.form .intro{color:var(--muted);margin:8px 0 18px;max-width:62ch}
+.campo{display:grid;gap:6px;margin-bottom:16px}
+.campo label,.campo legend{font-weight:800}
+.campo small{color:var(--muted)}
+.campo input,.campo textarea{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);width:100%;min-width:0}
+.campo textarea{min-height:150px;resize:vertical}
+fieldset.campo{border:0;padding:0;margin:0 0 16px}
+.fases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fase{position:relative}
+.fase input{position:absolute;opacity:0;inset:0}
+.fase span{display:block;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer;height:100%}
+.fase input:checked + span{border-color:currentColor;background:var(--brand-soft)}
+.fase input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+.fase.predio{color:var(--predio)} .fase.planta{color:var(--planta)} .fase.ambas{color:var(--ambas)} .fase.proceso{color:var(--proceso)}
+.fase span small{display:block;color:var(--muted);font-weight:400}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.acciones-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.error-campo{color:var(--err);font-weight:700;min-height:1.2em}
+.contador{text-align:right;color:var(--muted);font-size:.85rem}
+
+footer{border-top:1px solid var(--line);padding-block:18px;color:var(--muted);font-size:.85rem}
+
+@media (max-width:720px){
+  .resumen{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dos,.fases{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Programa de capacitación y acreditación de auditores/as</div>
+    <h1>Preguntas frecuentes de auditores/as</h1>
+    <p>Estándares de sustentabilidad de la ciruela deshidratada: predio (producción primaria) y planta (adecuación agroindustrial). Las respuestas las publica el equipo técnico una vez al día.</p>
+    <div class="logos" aria-label="Instituciones del programa">
+      <img src="../coc-formulario-script/logos/chileprunes.png" alt="Chileprunes" loading="lazy">
+      <img src="../coc-formulario-script/logos/iica.png" alt="IICA" loading="lazy">
+      <img src="../coc-formulario-script/logos/agencia-scc.png" alt="Agencia de Sustentabilidad y Cambio Climático" loading="lazy">
+      <img src="../coc-formulario-script/logos/chile-origen-consciente.png" alt="Chile Origen Consciente" loading="lazy">
+    </div>
+  </div>
+</header>
+
+<div class="estado">
+  <div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;width:100%">
+    <div class="datos" id="datos-estado">
+      <span>Última actualización: <b id="ultima">—</b></span>
+      <span>Próxima: <b id="proxima">—</b></span>
+      <span><b id="total-pub">0</b> respuestas publicadas</span>
+    </div>
+    <a class="btn btn-primary" href="#preguntar" id="ir-preguntar">Hacer una pregunta</a>
+  </div>
+</div>
+
+<main class="wrap">
+  <!-- Vista 1: panel -->
+  <section id="vista-panel" aria-labelledby="t-panel">
+    <h2 id="t-panel" class="trampa">Panel de preguntas frecuentes</h2>
+    <div id="avisos"></div>
+    <div class="resumen" id="resumen" role="group" aria-label="Respuestas por fase"></div>
+    <div class="herram">
+      <label class="buscar" for="q">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Busca por tema, acción o palabra (ej.: huella hídrica, PP 9)" autocomplete="off">
+      </label>
+      <button class="chip" id="solo-nuevas" aria-pressed="false" type="button">Solo nuevas</button>
+    </div>
+    <p class="conteo" id="conteo" aria-live="polite"></p>
+    <div id="lista"></div>
+    <div class="mias" id="mias" hidden>
+      <h2>Tus preguntas enviadas desde este dispositivo</h2>
+      <ul id="mias-lista"></ul>
+    </div>
+  </section>
+
+  <!-- Vista 2: formulario -->
+  <section id="vista-form" hidden aria-labelledby="t-form">
+    <form class="form" id="form" novalidate>
+      <h2 id="t-form">Envía tu pregunta</h2>
+      <p class="intro">Revisa primero el panel: puede que ya esté respondida. Las respuestas se publican una vez al día, a las <span class="hora-pub">9:00</span>, sin tu nombre ni tu correo. Si la pregunta requiere más detalle, el equipo técnico puede escribirte.</p>
+      <div class="dos">
+        <div class="campo">
+          <label for="nombre">Nombre y apellido</label>
+          <input id="nombre" name="nombre" maxlength="120" autocomplete="name" required>
+        </div>
+        <div class="campo">
+          <label for="correo">Correo <small>(opcional)</small></label>
+          <input id="correo" name="correo" type="email" maxlength="160" autocomplete="email">
+        </div>
+      </div>
+      <fieldset class="campo">
+        <legend>¿A qué fase corresponde?</legend>
+        <div class="fases">
+          <label class="fase predio"><input type="radio" name="fase" value="Predio" required><span>Predio<small>Producción primaria</small></span></label>
+          <label class="fase planta"><input type="radio" name="fase" value="Planta"><span>Planta<small>Adecuación agroindustrial</small></span></label>
+          <label class="fase ambas"><input type="radio" name="fase" value="Ambas fases"><span>Ambas fases<small>Aplica a predio y planta</small></span></label>
+          <label class="fase proceso"><input type="radio" name="fase" value="Proceso de auditoría y plataforma"><span>Proceso de auditoría<small>Visita, informe, plataforma, registro</small></span></label>
+        </div>
+      </fieldset>
+      <div class="campo">
+        <label for="accion">Acción del Estándar <small>(opcional)</small></label>
+        <input id="accion" name="accion" maxlength="60" placeholder="Ej.: PP 9, AA 44">
+      </div>
+      <div class="campo">
+        <label for="pregunta">Tu pregunta</label>
+        <textarea id="pregunta" name="pregunta" maxlength="3000" required placeholder="Describe el caso con el mayor detalle posible: qué viste o qué te presentaron, y qué duda tienes al verificarlo."></textarea>
+        <div class="contador"><span id="cuenta">0</span> / 3000</div>
+      </div>
+      <div class="trampa" aria-hidden="true"><label for="web">No llenar</label><input id="web" name="web" tabindex="-1" autocomplete="off"></div>
+      <p class="error-campo" id="error-form" role="alert"></p>
+      <div class="acciones-form">
+        <button class="btn btn-primary" type="submit" id="enviar">Enviar pregunta</button>
+        <a class="btn btn-ghost" href="#panel">Volver al panel</a>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Programa Chile Origen Consciente · Chileprunes · IICA. Página de uso exclusivo para auditores/as del programa: no compartas el enlace.</div>
+</footer>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  var CFG = window.PREGUNTAS_CONFIG || {};
+  var EXEC = (CFG.EXEC || '').trim();
+  var HORA = CFG.HORA_PUBLICACION || 9;
+  var DEMO = !EXEC;
+  var FASES = [
+    {v:'Predio', c:'predio', l:'Predio'},
+    {v:'Planta', c:'planta', l:'Planta'},
+    {v:'Ambas fases', c:'ambas', l:'Ambas fases'},
+    {v:'Proceso de auditoría y plataforma', c:'proceso', l:'Proceso de auditoría'}
+  ];
+  var estado = {items:[], actualizado:'', proxima:'', filtro:'', q:'', soloNuevas:false, cargado:false};
+  var $ = function(id){ return document.getElementById(id); };
+  document.querySelectorAll('.hora-pub').forEach(function(e){ e.textContent = HORA + ':00'; });
+
+  // ---------- utilidades ----------
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function formato(t){ // texto plano de la hoja → párrafos, **negrita**, viñetas y enlaces https
+    return String(t || '').split(/\n{2,}/).map(function(par){
+      var h = esc(par.trim())
+        .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+        .replace(/(https:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+        .replace(/\n/g, '<br>');
+      return h ? '<p>' + h + '</p>' : '';
+    }).join('');
+  }
+  function sinTildes(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function fase(v){ for (var i = 0; i < FASES.length; i++) if (FASES[i].v === v) return FASES[i]; return {v:v, c:'ambas', l:v || 'Sin fase'}; }
+  function fecha(iso, conHora){
+    if (!iso) return '—';
+    var d = new Date(iso); if (isNaN(d)) return '—';
+    var hoy = new Date(), man = new Date(); man.setDate(hoy.getDate() + 1);
+    var mismo = function(a, b){ return a.toDateString() === b.toDateString(); };
+    var dia = mismo(d, hoy) ? 'hoy' : mismo(d, man) ? 'mañana' : d.toLocaleDateString('es-CL', {weekday:'long', day:'numeric', month:'long'});
+    return conHora ? dia + ', ' + d.toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'}) : dia;
+  }
+  function proximaLocal(){
+    var d = new Date(); var p = new Date(d); p.setHours(HORA, 0, 0, 0);
+    if (d >= p) p.setDate(p.getDate() + 1);
+    return p.toISOString();
+  }
+  function esNueva(it){
+    if (!estado.actualizado || !it.publicada) return false;
+    return Math.abs(new Date(estado.actualizado) - new Date(it.publicada)) < 6 * 3600 * 1000;
+  }
+  function leerMias(){ try { return JSON.parse(localStorage.getItem('preguntas-auditores-mias') || '[]'); } catch(e){ return []; } }
+  function guardarMias(l){ try { localStorage.setItem('preguntas-auditores-mias', JSON.stringify(l.slice(-20))); } catch(e){} }
+
+  // ---------- datos ----------
+  var EJEMPLO = {
+    actualizado: new Date(new Date().setHours(HORA,0,0,0)).toISOString(),
+    items: [
+      {id:'ej1', fase:'Proceso de auditoría y plataforma', accion:'', tema:'Proceso de auditoría', pregunta:'(Ejemplo) ¿Se puede auditar solo una parte de la instalación adherida?', respuesta:'Ejemplo de respuesta. Cuando la página esté conectada, aquí verás las respuestas que publica el equipo técnico.', publicada:new Date(new Date().setHours(HORA,0,0,0)).toISOString()},
+      {id:'ej2', fase:'Predio', accion:'PP 9', tema:'Agua', pregunta:'(Ejemplo) ¿Qué registro de riego se acepta como medio de verificación?', respuesta:'Ejemplo de respuesta con **negrita** y un segundo párrafo.\n\nLas respuestas pueden tener varios párrafos.', publicada:new Date(Date.now() - 3*864e5).toISOString()},
+      {id:'ej3', fase:'Planta', accion:'AA 6', tema:'Agua', pregunta:'(Ejemplo) ¿La huella hídrica se calcula en la planta?', respuesta:'Ejemplo de respuesta.', publicada:new Date(Date.now() - 5*864e5).toISOString()}
+    ]
+  };
+
+  function cargar(){
+    if (DEMO){ aplicar(EJEMPLO); return; }
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var t = setTimeout(function(){ ctl && ctl.abort(); }, 20000);
+    fetch(EXEC + '?t=' + Date.now(), {signal: ctl ? ctl.signal : undefined})
+      .then(function(r){ return r.json(); })
+      .then(function(d){ clearTimeout(t); if (!d || !d.ok) throw new Error('respuesta'); aplicar(d); })
+      .catch(function(){ clearTimeout(t); estado.cargado = true; avisoError('No pudimos cargar las respuestas. Revisa tu conexión y recarga la página.'); pintar(); });
+  }
+  function aplicar(d){
+    estado.items = (d.items || []).slice().sort(function(a, b){ return String(b.publicada).localeCompare(String(a.publicada)); });
+    estado.actualizado = d.actualizado || '';
+    estado.proxima = d.proxima || proximaLocal();
+    estado.cargado = true;
+    pintar();
+  }
+
+  // ---------- pintar ----------
+  var avisoExtra = '';
+  function avisoError(msg){ avisoExtra = '<div class="aviso err" role="alert"><h2>Algo falló</h2><div>' + esc(msg) + '</div></div>'; }
+
+  function pintar(){
+    $('ultima').textContent = fecha(estado.actualizado, true);
+    $('proxima').textContent = fecha(estado.proxima || proximaLocal(), true);
+    $('total-pub').textContent = estado.items.length;
+
+    var av = '';
+    if (DEMO) av += '<div class="aviso demo"><h2>Modo de ejemplo</h2><div>La página aún no está conectada a la hoja de respuestas: lo que ves son ejemplos y el formulario no guarda nada.</div></div>';
+    var recien = null; try { recien = JSON.parse(sessionStorage.getItem('preguntas-auditores-recien') || 'null'); } catch(e){}
+    if (recien){
+      av += '<div class="aviso ok" role="status"><h2>Recibimos tu pregunta</h2><div>La respuesta aparecerá en este panel a partir de la próxima actualización (' + esc(fecha(recien.proxima || proximaLocal(), true)) + ') o en una posterior, cuando el equipo técnico la responda. Mientras, revisa si alguna de las respuestas publicadas te sirve.</div><blockquote>' + esc(recien.pregunta) + '</blockquote></div>';
+    }
+    $('avisos').innerHTML = av + avisoExtra;
+
+    // resumen por fase
+    var cuenta = {}; FASES.forEach(function(f){ cuenta[f.v] = 0; });
+    estado.items.forEach(function(it){ if (cuenta[it.fase] != null) cuenta[it.fase]++; });
+    $('resumen').innerHTML = FASES.map(function(f){
+      return '<button type="button" class="tile ' + f.c + '" data-fase="' + esc(f.v) + '" aria-pressed="' + (estado.filtro === f.v) + '"><span class="n">' + cuenta[f.v] + '</span><span class="l">' + esc(f.l) + '</span></button>';
+    }).join('');
+
+    // lista filtrada
+    var q = sinTildes(estado.q).trim();
+    var lista = estado.items.filter(function(it){
+      if (estado.filtro && it.fase !== estado.filtro) return false;
+      if (estado.soloNuevas && !esNueva(it)) return false;
+      if (!q) return true;
+      return sinTildes([it.pregunta, it.respuesta, it.tema, it.accion, it.fase].join(' ')).indexOf(q) >= 0;
+    });
+    var nNuevas = estado.items.filter(esNueva).length;
+    $('solo-nuevas').textContent = 'Solo nuevas' + (nNuevas ? ' (' + nNuevas + ')' : '');
+    $('conteo').textContent = !estado.cargado ? 'Cargando respuestas…' :
+      lista.length + (lista.length === 1 ? ' respuesta' : ' respuestas') + (estado.filtro ? ' · ' + fase(estado.filtro).l : '') + (q ? ' que contienen «' + estado.q.trim() + '»' : '');
+
+    if (!estado.cargado){ $('lista').innerHTML = ''; }
+    else if (!lista.length){
+      $('lista').innerHTML = '<div class="vacio">' + (estado.items.length ? 'No hay respuestas con ese filtro. Prueba con otra palabra o <a href="#preguntar">envía tu pregunta</a>.' : 'Aún no hay respuestas publicadas. La primera actualización es a las ' + HORA + ':00. <a href="#preguntar">Envía tu pregunta</a>.') + '</div>';
+    } else {
+      var grupos = {}, orden = [];
+      lista.forEach(function(it){ var k = it.tema || 'Otras preguntas'; if (!grupos[k]){ grupos[k] = []; orden.push(k); } grupos[k].push(it); });
+      $('lista').innerHTML = orden.map(function(k){
+        return '<section class="tema"><h3>' + esc(k) + '</h3>' + grupos[k].map(function(it){
+          var f = fase(it.fase);
+          return '<details class="qa"><summary><span class="q">' + esc(it.pregunta) + '</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+            '<span class="meta"><span class="pill ' + f.c + '">' + esc(f.l) + '</span>' + (it.accion ? '<span class="pill accion">' + esc(it.accion) + '</span>' : '') + (esNueva(it) ? '<span class="pill nueva">Nueva</span>' : '') + '</span></summary>' +
+            '<div class="a">' + formato(it.respuesta) + '<p style="color:var(--muted);font-size:.85rem">Publicada ' + esc(fecha(it.publicada, false)) + '</p></div></details>';
+        }).join('') + '</section>';
+      }).join('');
+    }
+
+    // mis preguntas (solo en este navegador)
+    var mias = leerMias();
+    $('mias').hidden = !mias.length;
+    var ids = {}; estado.items.forEach(function(it){ ids[it.id] = true; });
+    $('mias-lista').innerHTML = mias.slice().reverse().map(function(m){
+      var resp = ids[m.id];
+      return '<li><span>' + esc(m.pregunta.length > 160 ? m.pregunta.slice(0, 157) + '…' : m.pregunta) + '</span><span class="pill ' + (resp ? 'nueva' : 'accion') + '">' + (resp ? 'Respondida' : 'Enviada ' + esc(fecha(m.enviada, false))) + '</span></li>';
+    }).join('');
+  }
+
+  // ---------- eventos del panel ----------
+  $('resumen').addEventListener('click', function(e){
+    var b = e.target.closest('.tile'); if (!b) return;
+    var v = b.getAttribute('data-fase');
+    estado.filtro = estado.filtro === v ? '' : v; pintar();
+  });
+  $('q').addEventListener('input', function(){ estado.q = this.value; pintar(); });
+  $('solo-nuevas').addEventListener('click', function(){
+    estado.soloNuevas = !estado.soloNuevas; this.setAttribute('aria-pressed', estado.soloNuevas); pintar();
+  });
+
+  // ---------- vistas ----------
+  function ruta(){
+    var form = location.hash === '#preguntar';
+    $('vista-form').hidden = !form; $('vista-panel').hidden = form;
+    $('ir-preguntar').hidden = form;
+    if (form){ setTimeout(function(){ $('nombre').focus(); }, 0); }
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', ruta);
+
+  // ---------- formulario ----------
+  var form = $('form');
+  $('pregunta').addEventListener('input', function(){ $('cuenta').textContent = this.value.length; });
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var err = $('error-form'); err.textContent = '';
+    var faseSel = form.querySelector('input[name="fase"]:checked');
+    var d = {
+      nombre: $('nombre').value.trim(), correo: $('correo').value.trim(),
+      fase: faseSel ? faseSel.value : '', accion: $('accion').value.trim(),
+      pregunta: $('pregunta').value.trim(), web: $('web').value
+    };
+    if (!d.nombre){ err.textContent = 'Escribe tu nombre.'; $('nombre').focus(); return; }
+    if (d.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo)){ err.textContent = 'Revisa el correo: no parece válido.'; $('correo').focus(); return; }
+    if (!d.fase){ err.textContent = 'Elige la fase a la que corresponde la pregunta.'; return; }
+    if (d.pregunta.length < 10){ err.textContent = 'Escribe la pregunta con un poco más de detalle.'; $('pregunta').focus(); return; }
+    var btn = $('enviar'); btn.disabled = true; btn.textContent = 'Enviando…';
+    var listo = function(res){
+      var mias = leerMias(); mias.push({id: res.id || ('local-' + Date.now()), pregunta: d.pregunta, enviada: new Date().toISOString()}); guardarMias(mias);
+      try { sessionStorage.setItem('preguntas-auditores-recien', JSON.stringify({pregunta: d.pregunta, proxima: res.proxima || proximaLocal()})); } catch(x){}
+      form.reset(); $('cuenta').textContent = '0';
+      btn.disabled = false; btn.textContent = 'Enviar pregunta';
+      location.hash = '#panel'; pintar();
+    };
+    if (DEMO){ setTimeout(function(){ listo({}); }, 400); return; }
+    fetch(EXEC, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(d)})
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if (!res || !res.ok) throw new Error(res && res.error || 'error');
+        listo(res);
+      })
+      .catch(function(x){
+        btn.disabled = false; btn.textContent = 'Enviar pregunta';
+        err.textContent = x && x.message === 'faltan_datos' ? 'Faltan datos: revisa nombre, fase y pregunta.' :
+          'No pudimos enviar la pregunta. Revisa tu conexión e inténtalo de nuevo; tu texto sigue aquí.';
+      });
+  });
+
+  ruta(); pintar(); cargar();
+})();
+</script>
+</body>
+</html>

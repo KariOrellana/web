@@ -151,7 +151,7 @@ footer{border-top:1px solid var(--line);padding-block:18px;color:var(--muted);fo
   <div class="wrap">
     <div class="eyebrow">Programa de capacitación y acreditación de auditores/as</div>
     <h1>Preguntas frecuentes de auditores/as</h1>
-    <p>Estándares de sustentabilidad de la ciruela deshidratada: predio (producción primaria) y planta (adecuación agroindustrial). Las respuestas las publica el equipo técnico una vez al día.</p>
+    <p>Estándares de sustentabilidad de la ciruela deshidratada: predio (producción primaria) y planta (adecuación agroindustrial). Incluye las preguntas frecuentes de los documentos «Aclaraciones técnicas» de cada Estándar y las respuestas que publica el equipo técnico una vez al día.</p>
     <div class="logos" aria-label="Instituciones del programa">
       <img src="../coc-formulario-script/logos/chileprunes.png" alt="Chileprunes" loading="lazy">
       <img src="../coc-formulario-script/logos/iica.png" alt="IICA" loading="lazy">
@@ -241,6 +241,7 @@ footer{border-top:1px solid var(--line);padding-block:18px;color:var(--muted);fo
 </footer>
 
 <script src="config.js"></script>
+<script src="faq-pdf.js"></script>
 <script>
 (function(){
   var CFG = window.PREGUNTAS_CONFIG || {};
@@ -307,10 +308,18 @@ footer{border-top:1px solid var(--line);padding-block:18px;color:var(--muted);fo
     fetch(EXEC + '?t=' + Date.now(), {signal: ctl ? ctl.signal : undefined})
       .then(function(r){ return r.json(); })
       .then(function(d){ clearTimeout(t); if (!d || !d.ok) throw new Error('respuesta'); aplicar(d); })
-      .catch(function(){ clearTimeout(t); estado.cargado = true; avisoError('No pudimos cargar las respuestas. Revisa tu conexión y recarga la página.'); pintar(); });
+      .catch(function(){ clearTimeout(t); avisoError('No pudimos cargar las respuestas nuevas. Revisa tu conexión y recarga la página.'); aplicar({items: []}); });
   }
+  // Preguntas frecuentes de los PDF «Aclaraciones técnicas» PP y AA (faq-pdf.js): se muestran siempre,
+  // después de las publicadas desde la hoja. Si la hoja publica una con el mismo id, gana la de la hoja.
+  var FIJAS = window.PREGUNTAS_FIJAS || [];
+  var ORDEN_TEMAS = ['Proceso de auditoría', 'Preguntas generales', 'Agua', 'Suelo', 'Biodiversidad', 'Insumos y agroquímicos',
+    'Residuos', 'Energía', 'Gases de efecto invernadero', 'Calidad e inocuidad', 'Gestión', 'Comunidades locales',
+    'Condiciones de trabajo', 'Debida diligencia de la legislación'];
   function aplicar(d){
-    estado.items = (d.items || []).slice().sort(function(a, b){ return String(b.publicada).localeCompare(String(a.publicada)); });
+    var hoja = (d.items || []).slice().sort(function(a, b){ return String(b.publicada).localeCompare(String(a.publicada)); });
+    var ids = {}; hoja.forEach(function(it){ ids[it.id] = true; });
+    estado.items = hoja.concat(FIJAS.filter(function(it){ return !ids[it.id]; }));
     estado.actualizado = d.actualizado || '';
     estado.proxima = d.proxima || proximaLocal();
     estado.cargado = true;
@@ -360,12 +369,14 @@ footer{border-top:1px solid var(--line);padding-block:18px;color:var(--muted);fo
     } else {
       var grupos = {}, orden = [];
       lista.forEach(function(it){ var k = it.tema || 'Otras preguntas'; if (!grupos[k]){ grupos[k] = []; orden.push(k); } grupos[k].push(it); });
+      var pos = function(k){ var i = ORDEN_TEMAS.indexOf(k); return i < 0 ? -1 : i; };
+      orden = orden.map(function(k, i){ return [k, i]; }).sort(function(a, b){ return (pos(a[0]) - pos(b[0])) || (a[1] - b[1]); }).map(function(x){ return x[0]; });
       $('lista').innerHTML = orden.map(function(k){
         return '<section class="tema"><h3>' + esc(k) + '</h3>' + grupos[k].map(function(it){
           var f = fase(it.fase);
           return '<details class="qa"><summary><span class="q">' + esc(it.pregunta) + '</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
             '<span class="meta"><span class="pill ' + f.c + '">' + esc(f.l) + '</span>' + (it.accion ? '<span class="pill accion">' + esc(it.accion) + '</span>' : '') + (esNueva(it) ? '<span class="pill nueva">Nueva</span>' : '') + '</span></summary>' +
-            '<div class="a">' + formato(it.respuesta) + '<p style="color:var(--muted);font-size:.85rem">Publicada ' + esc(fecha(it.publicada, false)) + '</p></div></details>';
+            '<div class="a">' + formato(it.respuesta) + '<p style="color:var(--muted);font-size:.85rem">' + (it.origen ? 'Fuente: Preguntas frecuentes ' + esc(it.origen) + ' · Aclaraciones técnicas (borrador, diciembre de 2026)' : 'Publicada ' + esc(fecha(it.publicada, false))) + '</p></div></details>';
         }).join('') + '</section>';
       }).join('');
     }
